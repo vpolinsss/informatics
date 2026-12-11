@@ -1,0 +1,71 @@
+
+import tkinter as tk
+from random import choice, shuffle
+
+houses = ["Гриффиндор", "Когтевран", "Пуффендуй", "Слизерин"]
+colors = ["#DC6262", "#779FDE", "#E6C467", "#69B58A"]
+questions = [
+    ["Что для тебя важнее?", "Смелость", "Знания", "Дружба", "Успех"],
+    ["Какой предмет ты бы выбрала?", "Защита от тёмных искусств", "Заклинания", "Травология", "Зельеварение"],
+    ["Куда ты отправишься ночью?", "В Запретный лес", "В библиотеку", "К друзьям", "В тайную комнату"],
+    ["Как ты принимаешь решения?", "Интуитивно", "Обдумываю всё", "Советуюсь", "Ищу выгоду"],
+    ["Какое животное тебе ближе?", "Лев", "Орёл", "Барсук", "Змея"],
+    ["Что тебя больше раздражает?", "Трусость", "Глупость", "Предательство", "Беспомощность"],
+    ["Что ты сделаешь, найдя тайный проход?", "Сразу зайду", "Изучу карту", "Позову друзей", "Никому не скажу"],
+    ["Какой подарок ты бы выбрала?", "Волшебный меч", "Книгу заклинаний", "Магическое растение", "Мантию-невидимку"],
+    ["Что ты делаешь после неудачи?", "Пробую снова", "Ищу ошибку", "Прошу поддержки", "Меняю стратегию"],
+    ["Какой способ победы тебе ближе?", "Честный поединок", "Хитрая загадка", "Командная работа", "Продуманный план"],
+    ["Какой ты хочешь запомниться?", "Отважной", "Умной", "Доброй", "Влиятельной"],
+    ["Что бы ты загадала?", "Приключения", "Знание всех тайн", "Счастье близких", "Исполнение мечты"]
+]
+
+root = tk.Tk()
+root.title("Распределяющая шляпа")
+root.geometry("600x560")
+root.resizable(False, False)
+bg = "#211C29"
+root.config(bg=bg)
+scores = [0] * 4
+
+try:
+    hat = tk.PhotoImage(file="hat.png")
+    k = max(1, (max(hat.width(), hat.height()) + 129) // 130)
+    hat = hat.subsample(k, k)
+except tk.TclError:
+    hat = None
+
+tk.Label(root, text="Распределяющая шляпа", image=hat, compound="left",
+         font=("Georgia", 21), bg=bg, fg="#DFC38B").pack(pady=20)
+title = tk.Label(root, bg=bg, fg="white", font=("Georgia", 17), wraplength=500)
+title.pack(pady=15)
+frame = tk.Frame(root, bg=bg)
+frame.pack(fill="x", padx=65)
+
+def show():
+    for widget in frame.winfo_children():
+        widget.destroy()
+    n = sum(scores)
+    if n == len(questions):
+        i = choice([i for i in range(4) if scores[i] == max(scores)])
+        title.config(text="Твой факультет — " + houses[i], fg=colors[i])
+        tk.Button(frame, text="Пройти заново", command=restart).pack(pady=30)
+        return
+    title.config(text=f"{n+1}/{len(questions)}\n{questions[n][0]}", fg="white")
+    options = list(enumerate(questions[n][1:]))
+
+    shuffle(options)
+    for i, text in options:
+        tk.Button(frame, text=text, font=("Georgia", 13), bg="#43384F", fg="white",
+                  relief="flat", cursor="hand2", command=lambda f=i: answer(f)).pack(fill="x", pady=5, ipady=10)
+
+def answer(i):
+    scores[i] += 1
+    show()
+
+def restart():
+    scores[:] = [0] * 4
+    show()
+
+show()
+root.mainloop()
+ 
